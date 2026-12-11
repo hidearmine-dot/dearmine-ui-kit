@@ -1,0 +1,20 @@
+# DOMAIN lấy từ deploy/.env (docker-compose truyền vào container caddy).
+# Tên miền thật: Caddy tự xin chứng chỉ HTTPS và tự chuyển http:// sang https://.
+# Thử trên máy: DOMAIN=http://localhost (chỉ HTTP, không xin chứng chỉ).
+# Header bảo mật (CSP…) do app đặt trong web/next.config.ts — không lặp lại ở đây.
+{$DOMAIN} {
+	encode zstd gzip
+
+	# HSTS: bắt trình duyệt luôn dùng HTTPS cho tên miền này (6 tháng, không gồm tên miền con).
+	# Trình duyệt bỏ qua header này khi trang chạy http:// (ví dụ http://localhost), nên không hại máy thử.
+	header Strict-Transport-Security "max-age=15552000"
+
+	# Nhạc và ảnh nền ít đổi: cho trình duyệt giữ 7 ngày. defer = ghi đè Cache-Control do app trả về.
+	@media path /media/*
+	header @media {
+		Cache-Control "public, max-age=604800"
+		defer
+	}
+
+	reverse_proxy web:3000
+}

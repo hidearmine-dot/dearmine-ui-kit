@@ -1,0 +1,25 @@
+# Không đưa vào ảnh Docker.
+
+# Cài lại và build lại bên trong ảnh
+node_modules
+.next
+out
+build
+coverage
+*.tsbuildinfo
+next-env.d.ts
+
+# Bí mật: không bao giờ nằm trong lớp ảnh. Biến môi trường do docker-compose nạp lúc chạy.
+.env*
+!.env.example
+
+# Nhạc và ảnh nền (140 MB): gắn từ deploy/media lúc chạy
+public/media
+
+# Không cần để build
+Dockerfile
+.dockerignore
+.git
+.gitignore
+npm-debug.log*
+README.md

@@ -1,0 +1,5 @@
+/* Gán font nạp bằng next/font vào biến của mockup. Nạp SAU base.css. */
+:root {
+  --display: var(--font-fraunces), Georgia, serif;
+  --body: var(--font-be-vietnam-pro), 'Segoe UI', sans-serif;
+}

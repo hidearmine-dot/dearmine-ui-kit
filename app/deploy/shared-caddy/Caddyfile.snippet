@@ -1,0 +1,15 @@
+# DEARMINE Academy — project /opt/academy-app, dịch vụ academy-web (thêm vào CUỐI Caddyfile của Caddy chung).
+# `import common` là đoạn dùng chung có sẵn trong Caddyfile đó (nén, HSTS, bỏ header Server, log truy cập).
+# Header bảo mật (CSP…) do app tự đặt trong web/next.config.ts — không lặp lại ở đây.
+academy.example.com {
+	import common
+
+	# Nhạc và ảnh nền ít đổi: cho trình duyệt giữ 7 ngày. defer = ghi đè Cache-Control do app trả về.
+	@media path /media/*
+	header @media {
+		Cache-Control "public, max-age=604800"
+		defer
+	}
+
+	reverse_proxy academy-web:3000
+}

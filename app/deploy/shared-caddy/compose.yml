@@ -1,0 +1,80 @@
+# Bản triển khai cho VPS ĐÃ CÓ một Caddy chung giữ cổng 80/443 (VPS của DEARMINE: /opt/shared-caddy, mạng docker `shared_web`).
+# Chỉ có db + web; KHÔNG có caddy riêng, không mở cổng nào ra ngoài. VPS trống thì dùng ../docker-compose.yml.
+# Hướng dẫn từng bước: docs/deployment-guide.md, mục "VPS dùng chung Caddy".
+#
+# File này được nối (symlink) thành /opt/academy-app/compose.yml, nên MỌI ĐƯỜNG DẪN TƯƠNG ĐỐI bên dưới
+# tính từ /opt/academy-app (không phải từ thư mục chứa file này trong kho mã):
+#   /opt/academy-app/
+#   ├── compose.yml -> src/deploy/shared-caddy/compose.yml
+#   ├── backup.sh   -> src/deploy/backup.sh
+#   ├── .env        bí mật (chmod 600) — mẫu: src/deploy/.env.example
+#   ├── src/        mã nguồn (web/, deploy/) — thay được bất cứ lúc nào, không chứa dữ liệu
+#   ├── media/      nhạc + ảnh nền
+#   └── backups/    file sao lưu
+name: academy
+
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?Thiếu POSTGRES_USER trong .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Thiếu POSTGRES_PASSWORD trong .env}
+      POSTGRES_DB: ${POSTGRES_DB:?Thiếu POSTGRES_DB trong .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      # $$ để biến được đọc bên trong container, không phải lúc compose đọc file.
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    networks:
+      # Chỉ ở mạng riêng: Caddy chung và các app khác trên VPS không nhìn thấy cơ sở dữ liệu này.
+      private:
+        aliases: [academy-db]
+    mem_limit: 512m
+    logging:
+      driver: json-file
+      options: { max-size: "20m", max-file: "5" }
+    # Cố ý KHÔNG có `ports`.
+
+  # Tên dịch vụ có tiền tố `academy-` vì compose tự lấy tên dịch vụ làm tên máy trên MỌI mạng nó nối vào:
+  # đặt là `web` thì cái tên chung chung đó sẽ lộ ra mạng dùng chung với các app khác.
+  academy-web:
+    build:
+      context: ./src/web
+    image: dearmine/academy:latest
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      # Ghép từ ba biến POSTGRES_* để mật khẩu chỉ khai một chỗ. Gọi db bằng tên riêng `academy-db`
+      # (không phải `db`) để không bao giờ nhầm sang một máy tên `db` nào khác trên mạng dùng chung.
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@academy-db:5432/${POSTGRES_DB}
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./media:/app/public/media:ro
+    networks:
+      - private
+      - shared_web # Caddy chung gọi tới bằng tên academy-web:3000; cũng là đường ra internet (đăng nhập Google)
+    mem_limit: 768m
+    logging:
+      driver: json-file
+      options: { max-size: "20m", max-file: "5" }
+    # Lệnh khởi động + healthcheck nằm trong web/Dockerfile. Cố ý KHÔNG có `ports`.
+
+# Cố ý không có dịch vụ `seed`: dữ liệu mẫu (khoá, tài liệu giả) không nạp lên bản chạy thật.
+# Phòng ban, chủ đề, thư mục: Admin tự tạo trên giao diện.
+
+networks:
+  private:
+    internal: true # không có đường ra internet, không ai từ ngoài vào được
+  shared_web:
+    name: shared_web # mạng của Caddy chung (do /opt/shared-caddy/compose.yml tạo)
+    external: true
+
+volumes:
+  pgdata:

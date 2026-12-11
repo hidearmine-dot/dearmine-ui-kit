@@ -1,0 +1,9 @@
+# Bí mật của bản triển khai
+.env
+
+# Nhạc + ảnh nền chép tay lên VPS (140 MB) — chỉ giữ thư mục
+media/*
+!media/.gitkeep
+
+# File sao lưu cơ sở dữ liệu
+backups/

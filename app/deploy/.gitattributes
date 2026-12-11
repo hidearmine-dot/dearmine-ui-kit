@@ -1,0 +1,6 @@
+# Các file này chạy trên Linux (VPS / trong container): luôn giữ xuống dòng kiểu LF, kể cả khi sửa trên Windows.
+*.sh text eol=lf
+Caddyfile text eol=lf
+*.yml text eol=lf
+.env.example text eol=lf
+*.snippet text eol=lf

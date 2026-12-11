@@ -1,0 +1,64 @@
+/* ---- App thêm ở giai đoạn 6: bảng việc kéo thả, chuông thông báo, giao khoá, tiến độ, người dùng — ghi lại trong docs/design-guidelines.md ---- */
+/* Khung cột, thẻ (.kanban, .kcol, .kcard) là của mockup, nằm trong screens.css. */
+
+/* Thẻ việc: kéo cả thẻ (chuột) hoặc giữ ngón tay rồi kéo (cảm ứng — vuốt nhanh vẫn cuộn trang) */
+.kcard { position: relative; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.kcard.ghost { opacity: .35; } .kcard.dragging { cursor: grabbing; } .kcard.editing { cursor: default; }
+/* Tên việc: bấm để đổi tên tại chỗ; chừa chỗ cho nút xoá ở góc */
+.kcard-title { text-align: left; color: var(--ink); padding: 0 24px 0 0; cursor: text; }
+.kcard-title:hover b { text-decoration: underline dashed var(--faint); text-underline-offset: 4px; }
+.kcard-edit { width: 100%; padding: 5px 8px; border-radius: 8px; outline: 0; font-weight: 500; background: rgba(0, 0, 0, .28); border: 1px solid rgba(243, 181, 108, .55); user-select: text; -webkit-user-select: text; }
+.kcard-src { color: var(--mute); font-size: 12.5px; } a.kcard-src:hover { color: var(--ink); text-decoration: underline; }
+.kcard-del { position: absolute; right: 6px; top: 6px; width: 26px; height: 26px; opacity: 0; }
+.kcard:hover .kcard-del, .kcard-del:focus-visible { opacity: 1; }
+@media (hover: none) { .kcard-del { opacity: .7; } }
+/* Nút "Di chuyển" cho bàn phím: chỉ hiện khi Tab tới */
+.kcard-move { position: absolute; right: 8px; bottom: 8px; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; background: var(--ink); color: #1c1418; opacity: 0; pointer-events: none; }
+.kcard-move:focus-visible { opacity: 1; }
+
+/* Chuông: số chưa đọc trên chấm hồng của mockup; bảng thông báo dùng khung .user-pop */
+.pill .dot.num { right: 3px; top: 2px; width: auto; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px; font: 600 10px/17px var(--body); color: #2a1410; text-align: center; }
+.notif-pop { width: min(360px, calc(100vw - 24px)); padding: 14px; gap: 10px; }
+.notif-head { gap: 10px; } .notif-head .chip:disabled { opacity: .5; cursor: default; }
+.notif-list { display: grid; gap: 2px; max-height: min(420px, 58vh); overflow: auto; margin: 0 -6px; }
+.notif-item { display: grid; gap: 2px; text-align: left; padding: 9px 10px 9px 12px; border-radius: 12px; color: var(--mute); }
+.notif-item:hover { background: var(--glass-soft); } .notif-item span { font-size: 12.5px; }
+.notif-item b { font-weight: 500; } .notif-item.new b { font-weight: 600; color: var(--ink); } .notif-item.new { box-shadow: inset 2px 0 0 var(--amber); }
+.notif-empty { display: grid; gap: 10px; } .notif-retry { color: var(--amber); text-decoration: underline; }
+.notif-skel { display: grid; gap: 8px; } .notif-skel i { height: 40px; border-radius: 12px; background: var(--glass-soft); animation: skel 1.1s ease-in-out infinite alternate; }
+@keyframes skel { from { opacity: .4; } to { opacity: 1; } }
+@media (max-width: 760px) { .notif-pop { position: fixed; left: 12px; right: 12px; top: 60px; width: auto; } }
+
+/* Giao khoá (cột phải màn soạn) + danh sách đã giao */
+.assign-panel .chips { margin-bottom: 0; } .field input[type=date] { color-scheme: dark; }
+.assign-list { margin-top: 4px; } .assign-list .prow small, .invite-list .prow small { width: auto; text-align: left; white-space: nowrap; }
+.assign-list .prow { border-top: 1px solid var(--line); } .assign-list .lb + .prow, .assign-list .eyebrow + .prow { border-top: 0; }
+
+/* Bảng tiến độ: hàng .drow, thanh tiến độ và hạn ở hai cột cố định */
+.progress-table { margin-top: 4px; } .progress-table .col-bar { width: 150px; flex: none; } .progress-table .col-bar small { width: 34px; text-align: right; }
+.progress-table .col-due { width: 104px; flex: none; text-align: right; }
+.list-pager { justify-content: space-between; margin-top: 14px; }
+
+/* Người dùng: mỗi hàng có ô chọn vai, phòng ban, nút khoá; hẹp thì xuống dòng */
+.urow { flex-wrap: wrap; row-gap: 8px; } .urow .admin-title { flex: 1 1 190px; } .urow.off .admin-title, .urow.off .avatar { opacity: .55; }
+/* Email và "lần cuối vào" mỗi thứ một dòng, dài thì xuống dòng chứ không cắt bằng dấu ba chấm */
+.urow .admin-title small { white-space: normal; overflow: visible; overflow-wrap: anywhere; }
+.field.mini { padding: 5px 8px; flex: none; } .field.mini select { flex: none; width: auto; max-width: 132px; font-size: 12.5px; }
+.user-error { margin: 0 0 10px; } .invite-list { max-height: 264px; overflow: auto; margin-bottom: 4px; }
+/* Điện thoại: tên người học một hàng đủ bề ngang, thanh tiến độ + hạn xuống hàng dưới (không thì tên chỉ còn ~50px) */
+@media (max-width: 760px) {
+  .progress-table .drow { flex-wrap: wrap; row-gap: 6px; } .progress-table .drow > .grow { flex: 1 1 100%; }
+  .progress-table .col-bar { flex: 1; width: auto; } .progress-table .col-due { width: auto; min-width: 84px; }
+  .progress-table .admin-thead > .grow { flex: 1 1 100%; } .field.mini select { max-width: 112px; }
+  /* Ô chọn phòng ban ở /admin/users: rộng theo chữ trong ô (không cắt "Chưa xếp phòng ban"), hẹp quá thì xuống dòng */
+  .urow .field.mini { max-width: 100%; } .urow .field.mini select { max-width: 100%; }
+}
+
+/* Đang tải (GĐ10): khung kính giữ đúng kích thước khối thật, bên trong là các thanh mờ nhấp nháy nhẹ (components/ui/skeletons.tsx).
+   Tắt chuyển động khi người dùng chọn giảm chuyển động (base.css đã đặt animation: none cho mọi phần tử). */
+.sk { display: block; border-radius: 10px; background: var(--glass-soft); animation: skel 1.1s ease-in-out infinite alternate; max-width: 100%; }
+.sk.round { border-radius: 999px; } .sk.cover-sk { width: 100%; aspect-ratio: 16 / 9; border-radius: 14px; }
+.sk-stack { display: grid; gap: 10px; align-content: start; } .sk-row { display: flex; align-items: center; gap: 12px; }
+.sk-sheet { min-height: 320px; } .sk-sheet.sk-tile { min-height: 150px; }
+.sk-kcol { min-height: 220px; }
+.sk-sheet.resume { flex-direction: column; align-items: stretch; } .sk-sheet.timer-tile { align-items: stretch; }

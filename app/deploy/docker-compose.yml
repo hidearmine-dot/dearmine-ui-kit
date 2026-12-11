@@ -1,0 +1,80 @@
+# Bản triển khai cho VPS TRỐNG (tự có Caddy giữ cổng 80/443): db + web + caddy.
+# VPS đã có Caddy chung (VPS của DEARMINE): dùng shared-caddy/compose.yml, KHÔNG dùng file này. Hướng dẫn từng bước: docs/deployment-guide.md.
+#   cd deploy && cp .env.example .env   (điền đủ giá trị)
+#   docker compose up -d --build
+# Compose tự đọc deploy/.env để thay các ${...} bên dưới; thiếu biến bắt buộc thì báo lỗi và không chạy.
+# Tên project cố ý KHÁC bản Caddy chung (shared-caddy/compose.yml dùng `academy`): lỡ chạy nhầm file này trên VPS
+# đang chạy bản Caddy chung thì nó thành một project riêng, không tạo lại container và không đụng volume dữ liệu thật.
+name: academy-standalone
+
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?Thiếu POSTGRES_USER trong deploy/.env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Thiếu POSTGRES_PASSWORD trong deploy/.env}
+      POSTGRES_DB: ${POSTGRES_DB:?Thiếu POSTGRES_DB trong deploy/.env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      # $$ để biến được đọc bên trong container, không phải lúc compose đọc file.
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    # Cố ý KHÔNG có `ports`: chỉ web gọi được db qua mạng nội bộ của compose.
+
+  web:
+    build:
+      context: ../web
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      # Ghép từ ba biến POSTGRES_* để mật khẩu chỉ khai một chỗ (không lệch giữa db và web).
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      # Nhạc + ảnh nền chép tay vào deploy/media (không nằm trong git, không nằm trong ảnh Docker).
+      - ./media:/app/public/media:ro
+    # Lệnh khởi động nằm trong web/Dockerfile: chạy migration rồi `node server.js`.
+    # Cố ý KHÔNG có `ports`: chỉ caddy gọi được web:3000.
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      - web
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:?Thiếu DOMAIN trong deploy/.env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data # chứng chỉ HTTPS — mất volume này là phải xin cấp lại
+      - caddy_config:/config
+
+  # Tuỳ chọn, chạy tay một lần: nạp dữ liệu mẫu (phòng ban, chủ đề, khoá mẫu). Không tự chạy khi `up`.
+  #   docker compose --profile seed run --rm seed
+  # Dùng tầng `builder` của web/Dockerfile vì ảnh chạy thật không có mã nguồn src/ và tsx.
+  seed:
+    profiles: ["seed"]
+    build:
+      context: ../web
+      target: builder
+    user: node
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["npm", "run", "db:seed"]
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:

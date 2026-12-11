@@ -1,0 +1,16 @@
+node_modules
+.next
+.env*
+!.env.example
+web/public/media/
+mockup/audio/
+mockup/images/
+*.dump
+*.tsbuildinfo
+.claude/settings.local.json
+
+# PostgreSQL riêng của dự án (máy lập trình)
+.pgdata/
+
+# Bản sao code tạm của agent chạy song song
+.claude/worktrees/

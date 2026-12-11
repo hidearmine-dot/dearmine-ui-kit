@@ -17,3 +17,14 @@ Mở thư mục này trong công cụ AI (Claude Code, Cursor…) rồi dán l�
 
 **Bước 3 trở đi — từng màn**
 > Làm màn <tên>: chép HTML từ A.screens.<tên> trong js/, nối dữ liệu thật, đủ 4 trạng thái tải / rỗng / lỗi / thành công.
+
+---
+
+## Dùng lại cả app (thư mục `app/`)
+
+> Đọc app/CLAUDE.md và mọi file trong mục "Thứ tự đọc" của nó, cùng app/docs/database-schema.md.
+> Tóm tắt: app có những tính năng gì, cơ sở dữ liệu gồm những bảng nào, cần cài gì để chạy trên máy mình. Chưa sửa code.
+
+> Hướng dẫn mình chạy app trên máy theo app/README.md: cài PostgreSQL, tạo .env.local, migrate, seed, npm run dev.
+
+> Mình muốn đổi app thành: <mô tả>. Lên kế hoạch sửa theo từng giai đoạn, giữ nguyên giao diện.
