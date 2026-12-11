@@ -3,6 +3,14 @@
 File này dành cho AI viết code (Claude Code, Cursor, Codex, Copilot…). Đọc hết file này, rồi `DESIGN.md`,
 rồi mở `index.html` + các file trong `js/` trước khi viết bất kỳ dòng code nào.
 
+## 0. Có sẵn app hoàn chỉnh trong `app/`
+
+Thư mục `app/` là code app thật đã chạy (Next.js, PostgreSQL + Drizzle, đăng nhập Google, Docker). Nếu người dùng muốn
+**dùng lại app gần như nguyên bản**: làm việc trong `app/`, đọc `app/CLAUDE.md` và các file nó trỏ tới (thứ tự đọc nằm ở đó),
+cơ sở dữ liệu ở `app/docs/database-schema.md` + `app/web/src/db/schema/`. Cách chạy trên máy: `app/README.md`.
+Triển khai: `app/docs/deployment-guide.md` (địa chỉ máy chủ, tên miền, email trong tài liệu là giá trị giả — thay bằng của bạn).
+Nếu người dùng muốn **app khác, chỉ mượn giao diện**: làm theo các mục dưới, dùng UI kit ở gốc repo.
+
 ## 1. Bộ này là gì
 
 Một **mockup bấm được**, HTML/CSS/JS thuần, không framework, không backend. Nó là **chuẩn giao diện**:

@@ -1,5 +1,15 @@
 # DEARMINE UI kit — không gian học & làm việc
 
+Repo có hai phần:
+
+| Thư mục | Là gì |
+|---|---|
+| gốc repo (`index.html`, `css/`, `js/`) | **UI kit**: giao diện mẫu tĩnh, mở là chạy, dữ liệu giả |
+| `app/` | **Toàn bộ code app thật** (Next.js + PostgreSQL + Drizzle + Auth.js Google, Docker Compose + Caddy). Không kèm dữ liệu thật, khoá hay mật khẩu — tự tạo `.env` theo `.env.example` |
+
+Muốn dựng app đầy đủ: đọc `app/README.md` rồi `app/CLAUDE.md`. Cấu trúc cơ sở dữ liệu: `app/docs/database-schema.md`
+(mã nguồn bảng: `app/web/src/db/schema/`, migration: `app/web/drizzle/`).
+
 Bộ giao diện mẫu (HTML/CSS/JS thuần, không framework, không backend) cho một "không gian làm việc":
 cảnh nền toàn màn hình, bảng kính mờ nổi, dock icon bên trái, nhạc nền, đồng hồ tập trung, ghi chú dán,
 bảng việc kéo thả, góc thở / tịnh tâm.
