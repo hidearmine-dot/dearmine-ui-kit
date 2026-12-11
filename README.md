@@ -10,6 +10,29 @@ Repo có hai phần:
 Muốn dựng app đầy đủ: đọc `app/README.md` rồi `app/CLAUDE.md`. Cấu trúc cơ sở dữ liệu: `app/docs/database-schema.md`
 (mã nguồn bảng: `app/web/src/db/schema/`, migration: `app/web/drizzle/`).
 
+### Chạy app đầy đủ trên máy (đã thử từ bản clone sạch)
+
+Cần Node 22 + PostgreSQL 16.
+
+```bash
+git clone https://github.com/hidearmine-dot/dearmine-ui-kit.git
+cd dearmine-ui-kit/app/web
+npm ci
+npx next typegen                         # bắt buộc 1 lần trên bản clone mới, nếu không typecheck báo thiếu PageProps
+cp .env.example .env.local               # điền DATABASE_URL, AUTH_SECRET (openssl rand -base64 32),
+                                         # AUTH_GOOGLE_ID/SECRET, ADMIN_EMAILS = email Google của bạn
+mkdir -p public/media/images && cp -r ../../images/scenes public/media/images/   # ảnh nền
+npm run db:migrate                       # tạo bảng
+npm run db:seed                          # dữ liệu mẫu
+npm run check                            # lint + typecheck + test
+npm run dev                              # http://localhost:3000
+```
+
+- **Đăng nhập cần khoá Google OAuth của riêng bạn** (Google Cloud Console → OAuth client, redirect
+  `http://localhost:3000/api/auth/callback/google`). Hướng dẫn chi tiết: `app/docs/deployment-guide.md`.
+- **Nhạc không kèm** (file nặng): bỏ mp3 vào `public/media/audio/<lofi|jazz|relax>/` và khai báo trong `src/data/music.ts`.
+- Triển khai lên VPS bằng Docker: `app/deploy/` + `app/docs/deployment-guide.md`.
+
 Bộ giao diện mẫu (HTML/CSS/JS thuần, không framework, không backend) cho một "không gian làm việc":
 cảnh nền toàn màn hình, bảng kính mờ nổi, dock icon bên trái, nhạc nền, đồng hồ tập trung, ghi chú dán,
 bảng việc kéo thả, góc thở / tịnh tâm.
